@@ -199,17 +199,24 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     override func didMove(to view: SKView) {
         UIApplication.shared.isIdleTimerDisabled = true
-        safeTopInset = view.safeAreaInsets.top
-        topBrickY    = frame.height - Layout.hudHeight - safeTopInset - Layout.brickH / 2 - 8
         cachedBrickW = Layout.brickW(sceneW: frame.width)
+        // Set background early so there's no black flash before layout completes
+        backgroundColor = UIColor(red: 0.03, green: 0.03, blue: 0.10, alpha: 1)
 
-        buildWorld()
-        buildBackground()
-        buildPaddle()
-        buildBall()
-        buildHUD()
-        dealInitialRows()
-        showOverlay(.idle, newRecord: false)
+        // Defer scene setup by one run-loop so safeAreaInsets are fully resolved
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.safeTopInset = view.safeAreaInsets.top
+            self.topBrickY    = self.frame.height - Layout.hudHeight - self.safeTopInset
+                                - Layout.brickH / 2 - 8
+            self.buildWorld()
+            self.buildBackground()
+            self.buildPaddle()
+            self.buildBall()
+            self.buildHUD()
+            self.dealInitialRows()
+            self.showOverlay(.idle, newRecord: false)
+        }
     }
 
     // MARK: - World
