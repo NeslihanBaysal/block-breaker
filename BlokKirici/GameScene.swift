@@ -1,6 +1,12 @@
 import SpriteKit
 import UIKit
 
+// MARK: - Ad Delegate
+
+protocol GameSceneAdDelegate: AnyObject {
+    func requestRewardedAd()
+}
+
 // MARK: - Physics
 
 private struct Physics {
@@ -139,6 +145,10 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
     private var bestValueLabel:  SKLabelNode!
     private var livesContainer:  SKNode!
     private var overlay: SKNode?
+
+    // MARK: Ad
+    weak var adDelegate: GameSceneAdDelegate?
+    private var watchAdButton: SKNode?
 
     // MARK: Game values
     private var score = 0 { didSet { updateHUD() } }
@@ -551,31 +561,54 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
     }
 
     private func buildGameOverCard(in node: SKNode, newRecord: Bool) {
-        node.addChild(card(height: 220))
+        let c = SKShapeNode(rectOf: CGSize(width: frame.width - 36, height: 270), cornerRadius: 20)
+        c.fillColor   = UIColor(red: 0.04, green: 0.04, blue: 0.16, alpha: 0.95)
+        c.strokeColor = UIColor(white: 1, alpha: 0.12)
+        c.lineWidth   = 1
+        c.position    = CGPoint(x: frame.midX, y: frame.midY + 10)
+        node.addChild(c)
 
         node.addChild(lbl("OYUN BİTTİ", size: 28,
                            color: UIColor(red: 1, green: 0.30, blue: 0.30, alpha: 1),
-                           x: frame.midX, y: frame.midY + 72))
+                           x: frame.midX, y: frame.midY + 98))
 
         if newRecord {
             let rec = lbl("🏆  YENİ REKOR!", size: 14,
                            color: UIColor(red: 1, green: 0.85, blue: 0.20, alpha: 1),
-                           x: frame.midX, y: frame.midY + 44)
+                           x: frame.midX, y: frame.midY + 70)
             rec.run(.repeatForever(.sequence([.scale(to: 1.06, duration: 0.5),
                                                .scale(to: 1.00, duration: 0.5)])))
             node.addChild(rec)
         }
 
-        let scoreY: CGFloat = newRecord ? frame.midY + 16 : frame.midY + 36
+        let scoreY: CGFloat = newRecord ? frame.midY + 44 : frame.midY + 60
         node.addChild(lbl("SKOR     \(score)", size: 22, color: .white,
                            x: frame.midX, y: scoreY))
         node.addChild(lbl("EN İYİ  \(max(score, highScore))", size: 17,
                            color: UIColor(red: 1, green: 0.86, blue: 0.40, alpha: 1),
-                           bold: false, x: frame.midX, y: scoreY - 30))
+                           bold: false, x: frame.midX, y: scoreY - 28))
 
-        let sub = lbl("Yeniden oynamak için dokun", size: 14,
+        // Watch-ad button
+        let adBtn = SKShapeNode(rectOf: CGSize(width: frame.width - 80, height: 44), cornerRadius: 12)
+        adBtn.fillColor   = UIColor(red: 0.08, green: 0.72, blue: 0.34, alpha: 1)
+        adBtn.strokeColor = UIColor(white: 1, alpha: 0.18)
+        adBtn.lineWidth   = 1
+        adBtn.position    = CGPoint(x: frame.midX, y: frame.midY - 20)
+        adBtn.name        = "watchAdButton"
+        let adLbl         = SKLabelNode(text: "▶  Reklam İzle  +1 Can")
+        adLbl.fontName    = "AvenirNext-Heavy"
+        adLbl.fontSize    = 15
+        adLbl.fontColor   = .white
+        adLbl.verticalAlignmentMode   = .center
+        adLbl.horizontalAlignmentMode = .center
+        adLbl.name        = "watchAdButton"
+        adBtn.addChild(adLbl)
+        node.addChild(adBtn)
+        watchAdButton = adBtn
+
+        let sub = lbl("Yeniden oynamak için dokun", size: 13,
                        color: UIColor(white: 0.60, alpha: 1), bold: false,
-                       x: frame.midX, y: frame.midY - 72)
+                       x: frame.midX, y: frame.midY - 100)
         sub.run(.repeatForever(.sequence([.fadeAlpha(to: 0.25, duration: 0.8),
                                            .fadeAlpha(to: 1.0,  duration: 0.8)])))
         node.addChild(sub)
@@ -592,7 +625,12 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
         case .idle, .lifeLost:
             if ballOnPaddle { launch() }
         case .gameOver:
-            startNewGame()
+            let loc = touch.location(in: self)
+            if nodes(at: loc).contains(where: { $0.name == "watchAdButton" }) {
+                adDelegate?.requestRewardedAd()
+            } else {
+                startNewGame()
+            }
         case .playing:
             break
         }
@@ -754,6 +792,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
         speedMultiplier     = 1.0
         elapsedPlayTime     = 0
         lastUpdateTime      = 0
+        watchAdButton       = nil
 
         dismissOverlay()
         rowMap.values.flatMap { $0 }.forEach { $0.removeFromParent() }
@@ -867,6 +906,35 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
             let dx = sqrt(max(0, speed * speed - dy * dy)) * (vel.dx >= 0 ? 1 : -1)
             ball.physicsBody?.velocity = CGVector(dx: dx, dy: dy)
         }
+    }
+
+    // Called by GameViewController after rewarded ad completes
+    func resumeAfterReward() {
+        lives = 1
+        updateHUD()
+        snapBall()
+        watchAdButton = nil
+        state = .lifeLost
+        dismissOverlay()
+        showOverlay(.lifeLost, newRecord: false)
+    }
+
+    // Called by GameViewController when ad is not loaded yet
+    func showAdNotAvailable() {
+        let toast = SKLabelNode(text: "Reklam henüz yükleniyor, lütfen bekle…")
+        toast.fontName  = "AvenirNext-Medium"
+        toast.fontSize  = 13
+        toast.fontColor = UIColor(white: 0.9, alpha: 1)
+        toast.position  = CGPoint(x: frame.midX, y: frame.midY - 130)
+        toast.zPosition = 60
+        toast.alpha     = 0
+        addChild(toast)
+        toast.run(.sequence([
+            .fadeIn(withDuration: 0.18),
+            .wait(forDuration: 2.0),
+            .fadeOut(withDuration: 0.3),
+            .removeFromParent()
+        ]))
     }
 
     private func showSpeedUpPopup() {
