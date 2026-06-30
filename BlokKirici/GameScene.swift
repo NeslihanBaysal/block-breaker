@@ -157,8 +157,9 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
     private var ballOnPaddle = true
 
     // MARK: Geometry cache
-    private var topBrickY: CGFloat = 0
+    private var topBrickY:    CGFloat = 0
     private var cachedBrickW: CGFloat = 0
+    private var safeTopInset: CGFloat = 0
 
     // MARK: Physics & Speed
     private var paddleW: CGFloat { min(frame.width * 0.26, 112) }
@@ -198,7 +199,8 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     override func didMove(to view: SKView) {
         UIApplication.shared.isIdleTimerDisabled = true
-        topBrickY    = Layout.topBrickY(sceneH: frame.height)
+        safeTopInset = view.safeAreaInsets.top
+        topBrickY    = frame.height - Layout.hudHeight - safeTopInset - Layout.brickH / 2 - 8
         cachedBrickW = Layout.brickW(sceneW: frame.width)
 
         buildWorld()
@@ -331,7 +333,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private func buildHUD() {
         let hudBg = SKSpriteNode(color: UIColor(red: 0.02, green: 0.02, blue: 0.10, alpha: 0.90),
-                                  size: CGSize(width: frame.width, height: Layout.hudHeight))
+                                  size: CGSize(width: frame.width, height: Layout.hudHeight + safeTopInset))
         hudBg.anchorPoint = CGPoint(x: 0.5, y: 1)
         hudBg.position    = CGPoint(x: frame.midX, y: frame.height)
         hudBg.zPosition   = 18
@@ -339,7 +341,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
         let divider = SKSpriteNode(color: UIColor(white: 1, alpha: 0.08),
                                     size: CGSize(width: frame.width, height: 1))
-        divider.position  = CGPoint(x: frame.midX, y: frame.height - Layout.hudHeight)
+        divider.position  = CGPoint(x: frame.midX, y: frame.height - Layout.hudHeight - safeTopInset)
         divider.zPosition = 19
         addChild(divider)
 
@@ -356,23 +358,25 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
             return l
         }
 
+        let s = safeTopInset   // shorthand
+
         // Left — EN İYİ (best score)
         let bestCap = caption("EN İYİ", UIColor(red: 1, green: 0.80, blue: 0.25, alpha: 0.85))
         bestCap.horizontalAlignmentMode = .left
-        bestCap.position  = CGPoint(x: 18, y: frame.height - 22)
+        bestCap.position  = CGPoint(x: 18, y: frame.height - s - 22)
         bestCap.zPosition = 20
         addChild(bestCap)
 
         bestValueLabel = bigValue(color: UIColor(red: 1, green: 0.86, blue: 0.40, alpha: 1))
         bestValueLabel.horizontalAlignmentMode = .left
-        bestValueLabel.position  = CGPoint(x: 18, y: frame.height - 50)
+        bestValueLabel.position  = CGPoint(x: 18, y: frame.height - s - 50)
         bestValueLabel.zPosition = 20
         addChild(bestValueLabel)
 
         // Center — SKOR (current score, slightly larger)
         let scoreCap = caption("SKOR", UIColor(white: 0.5, alpha: 1))
         scoreCap.horizontalAlignmentMode = .center
-        scoreCap.position  = CGPoint(x: frame.midX, y: frame.height - 20)
+        scoreCap.position  = CGPoint(x: frame.midX, y: frame.height - s - 20)
         scoreCap.zPosition = 20
         addChild(scoreCap)
 
@@ -382,13 +386,13 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
         scoreValueLabel.fontColor = .white
         scoreValueLabel.horizontalAlignmentMode = .center
         scoreValueLabel.verticalAlignmentMode   = .center
-        scoreValueLabel.position  = CGPoint(x: frame.midX, y: frame.height - 50)
+        scoreValueLabel.position  = CGPoint(x: frame.midX, y: frame.height - s - 50)
         scoreValueLabel.zPosition = 20
         addChild(scoreValueLabel)
 
         // Right — Lives
         livesContainer = SKNode()
-        livesContainer.position  = CGPoint(x: frame.width - 18, y: frame.height - 38)
+        livesContainer.position  = CGPoint(x: frame.width - 18, y: frame.height - s - 38)
         livesContainer.zPosition = 20
         addChild(livesContainer)
 
