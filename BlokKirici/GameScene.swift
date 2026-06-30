@@ -146,9 +146,10 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
     private var livesContainer:  SKNode!
     private var overlay: SKNode?
 
-    // MARK: Ad
+    // MARK: Ad & Lifecycle callbacks
     weak var adDelegate: GameSceneAdDelegate?
     private var watchAdButton: SKNode?
+    var onSceneReady: (() -> Void)?
 
     // MARK: Game values
     private var score = 0 { didSet { updateHUD() } }
@@ -216,6 +217,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
             self.buildHUD()
             self.dealInitialRows()
             self.showOverlay(.idle, newRecord: false)
+            self.onSceneReady?()
         }
     }
 
