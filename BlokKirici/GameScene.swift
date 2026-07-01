@@ -137,7 +137,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     // MARK: Combo
     private var comboKills    = 0
-    private var comboMultiplier: Int { min(comboKills / 5 + 1, 5) }
+    private var comboMultiplier: Int { min(comboKills, 5) }
     private var lastShownMultiplier = 1
 
     // MARK: HUD
