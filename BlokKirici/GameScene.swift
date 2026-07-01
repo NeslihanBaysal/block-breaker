@@ -153,7 +153,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     // MARK: Game values
     private var score = 0 { didSet { updateHUD() } }
-    private var lives = 3
+    private var lives = 1
     private var state: GameState = .idle
     private var ballOnPaddle = true
 
@@ -797,7 +797,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private func startNewGame() {
         if score > highScore { highScore = score }
-        score = 0; lives = 3
+        score = 0; lives = 1
         state = .idle
         shifting            = false
         comboKills          = 0
