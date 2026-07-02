@@ -155,6 +155,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = DHR4W6RU8Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BlokKirici/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -163,7 +164,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.neslihan.blokkirici;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neslihanbaysal.blockbreaker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -178,6 +179,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = DHR4W6RU8Q;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BlokKirici/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
@@ -186,7 +188,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.neslihan.blokkirici;
+				PRODUCT_BUNDLE_IDENTIFIER = com.neslihanbaysal.blockbreaker;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
