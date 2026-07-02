@@ -22,8 +22,13 @@ private struct Physics {
 
 private enum Layout {
     static let hudHeight:  CGFloat = 70
-    static let paddleY:    CGFloat = 66
+    static let bannerAdHeight:   CGFloat = 50
+    static let paddleBannerGap:  CGFloat = 20
     static let cols:       Int     = 8
+
+    static func paddleY(safeBottomInset: CGFloat) -> CGFloat {
+        safeBottomInset + bannerAdHeight + paddleBannerGap
+    }
     static let brickH:     CGFloat = 20
     static let brickGap:   CGFloat = 5
     static let sideMargin: CGFloat = 12
@@ -161,6 +166,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
     private var topBrickY:    CGFloat = 0
     private var cachedBrickW: CGFloat = 0
     private var safeTopInset: CGFloat = 0
+    private var safeBottomInset: CGFloat = 0
 
     // MARK: Physics & Speed
     private var paddleW: CGFloat { min(frame.width * 0.26, 112) }
@@ -207,7 +213,8 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
         // Defer scene setup by one run-loop so safeAreaInsets are fully resolved
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            self.safeTopInset = view.safeAreaInsets.top
+            self.safeTopInset    = view.safeAreaInsets.top
+            self.safeBottomInset = view.safeAreaInsets.bottom
             self.topBrickY    = self.frame.height - Layout.hudHeight - self.safeTopInset
                                 - Layout.brickH / 2 - 8
             self.buildWorld()
@@ -288,7 +295,7 @@ final class GameScene: SKScene, SKPhysicsContactDelegate {
 
     private func buildPaddle() {
         paddle = SKNode()
-        paddle.position  = CGPoint(x: frame.midX, y: Layout.paddleY)
+        paddle.position  = CGPoint(x: frame.midX, y: Layout.paddleY(safeBottomInset: safeBottomInset))
         paddle.zPosition = 5
         let w = paddleW
 
