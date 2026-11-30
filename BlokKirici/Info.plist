@@ -21,7 +21,11 @@
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-REDACTED</string>
+	<string>$(GAD_APP_ID)</string>
+	<key>GADBannerAdUnitID</key>
+	<string>$(GAD_BANNER_ID)</string>
+	<key>GADRewardedAdUnitID</key>
+	<string>$(GAD_REWARDED_ID)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>SKAdNetworkItems</key>

@@ -25,3 +25,6 @@ Pods/
 # User settings
 xcuserdata/
 
+
+# Secrets
+Config/Secrets.xcconfig

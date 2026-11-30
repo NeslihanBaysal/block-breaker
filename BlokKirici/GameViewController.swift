@@ -144,7 +144,7 @@ class GameViewController: UIViewController {
 
     private func setupBanner() {
         bannerView = BannerView(adSize: AdSizeBanner)
-        bannerView.adUnitID           = "ca-app-pub-REDACTED"
+        bannerView.adUnitID           = AdConfig.bannerID
         bannerView.rootViewController = self
         bannerView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(bannerView)
@@ -159,7 +159,7 @@ class GameViewController: UIViewController {
 
     private func loadRewardedAd() {
         RewardedAd.load(
-            with: "ca-app-pub-REDACTED",
+            with: AdConfig.rewardedID,
             request: Request()
         ) { [weak self] ad, error in
             guard error == nil, let ad else { return }
@@ -199,5 +199,22 @@ extension GameViewController: FullScreenContentDelegate {
     func ad(_ ad: FullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) {
         rewardedAd = nil
         loadRewardedAd()
+    }
+}
+
+// MARK: - Ad configuration
+
+/// Ad unit IDs are injected from Config/Secrets.xcconfig via Info.plist.
+private enum AdConfig {
+    static let bannerID = value(for: "GADBannerAdUnitID")
+    static let rewardedID = value(for: "GADRewardedAdUnitID")
+
+    private static func value(for key: String) -> String {
+        guard let id = Bundle.main.object(forInfoDictionaryKey: key) as? String,
+              id.hasPrefix("ca-app-pub-") else {
+            assertionFailure("\(key) is missing. Copy Config/Secrets.example.xcconfig to Config/Secrets.xcconfig.")
+            return ""
+        }
+        return id
     }
 }
